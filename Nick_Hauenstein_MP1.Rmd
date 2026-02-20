@@ -1,0 +1,180 @@
+---
+title: "Mini Project 1"
+author: "Nick Hauenstein"
+date: "2026-02-20"
+output: html_document
+---
+## Introduction 
+Call of duty is an extremely popular franchise with countless games having a new one drop every year. In these games there are many different variables you can distinguish. Things like kills, death, map, and game mode are all different aspects of the game that you can count as separate variables. Separating these you can look at each and analyze any of them. With the data set we have that's exactly what we are going to do. First lets download the required packages and read the data in so we can begin our analysis. 
+```{r}
+library(tidyverse)
+library(readxl)
+CODGames2_mp <- read_excel("C:/Users/nickh/Downloads/CODGames2_mp.xlsx")
+```
+
+## Variables of Choice
+Now that the data is in lets select 5 variables to look at and analyze. The variables that are gonna be selected are eliminations, deaths, score, game type, and damage. These are some of the main things that get measured that any player will worry about the most as they show the most about that players performance and can be explained by the game type. Lets go down a list breaking down each variable by itself.
+
+### Elimations: Quantitative
+
+To analyze eliminations lets see the amount of missing data there is, what the summary is, and the sd. Well also look at a histogram to visualize it.
+```{r}
+sum(is.na(CODGames2_mp$Eliminations))
+
+summary(CODGames2_mp$Eliminations)
+sd(CODGames2_mp$Eliminations)
+```
+As seen there are no missing points from the data. This is important because we can now fully trust our summary. The max is 39 with the min being 2 giving a range of 37. Q1 is 11, Q3 is 18.5, the mean is 15.09, and the median is 14. The standard deviation for elims is 6.133161
+
+Lets see a histogram to understand the distribution
+```{r}
+ggplot(CODGames2_mp, aes(x = Eliminations)) +
+  geom_histogram(binwidth = 1, fill = "blue", color = "black") +
+  labs(title = "Distribution of Eliminations",
+       x = "Eliminations",
+       y = "Count") +
+  theme_minimal()
+```
+
+The distribution seems to be pretty close to normal.
+
+### Deaths: Quantitative
+Deaths and eliminations usually go pretty hand to hand. If somebody is worried about their performance they would usually compare the two to determine if they played well or not. Lets take the same numbers from deaths so we can see the comparison.
+
+```{r}
+sum(is.na(CODGames2_mp$Deaths))
+
+summary(CODGames2_mp$Deaths)
+sd(CODGames2_mp$Deaths)
+```
+We have the same summary for deaths as we do elims and looking at it they are rather similar. There are no missing data points for deaths and the range is 42 - 4 which is 38. Q1 is 12, Q3 is 17.5, the mean is 14.98, median is 15, and the standard deviation is 5.13.
+
+Lets take a look at this histogram
+```{r}
+ggplot(CODGames2_mp, aes(x = Deaths)) +
+  geom_histogram(binwidth = 1, fill = "red", color = "black") +
+  labs(title = "Distribution of Deaths",
+       x = "Deaths",
+       y = "Count") +
+  theme_minimal()
+```
+
+Similar to elims the distribution is pretty normal the only difference is this seems to have a higher peak. There appears to possibly be an outlier lets use a box plot to see it differently.
+```{r}
+boxplot(CODGames2_mp$Deaths,
+        main = "Spread of Deaths")
+```
+
+It seems that there are actually 4 outliers in deaths which is not too surprising. It makes sense to have some rather high counts considering its a lot easier to get shot than actual shoot and hit someone in a game. 
+
+### Score: Quantitative
+While elims and deaths are a good measure of individual performance the one thing that can really measure the impact for team performance is score. Score is gained through elims but also objective points. If the game mode is one where you have to hold a point like domination, then the time that you control that point will boost score and things like taking point and getting rid of enemy control. While one would think this would be the number everyone worries about when debating who hurt the team or didn't its actually usually overlooked. Since the community often does not care for score were gonna do it some justice and analyse it.
+
+```{r}
+sum(is.na(CODGames2_mp$Score))
+
+summary(CODGames2_mp$Score)
+sd(CODGames2_mp$Score)
+```
+Looking at the results there are no missing points which allows us to trust the 5 number summary. The 5 number summary shows that the mean is 2945 and median is 2770 with a range of 7315 - 100 = 7215. This range is definitely a rather large one suggesting that some games you can be extremely crucial to winning and other games you can be useless. The standard deviation is 1464.965
+
+Just like we did elims and deaths lets look at the distribution. I expect a wider distribution
+```{r}
+ggplot(CODGames2_mp, aes(x = Score)) +
+  geom_histogram(fill = "green", color = "black") +
+  labs(title = "Distribution of Score",
+       x = "Score",
+       y = "Count") +
+  theme_minimal()
+```
+
+Looking at the histogram it seems to have a slight bit of right skewness. This could make sense having one or two very good games with high scores and then more games having a harder game with less score.
+
+### Game Type: Categorical
+Game type is what could be a great predictor for other variables. The game type can change a lot of things. It can determine the strategy, the amount of time of play, and general play style. These can all have a great affect on things like kills, deaths, and score, which we have already analyzed. Lets see what game types are common. 
+```{r}
+sum(is.na(CODGames2_mp$GameType))
+
+table(CODGames2_mp$GameType)
+```
+As the results show there are no missing data points which can allow us to trust these numbers and trust our results when we look at relationships to game type. The game type that is most common is TDM. There are very few objective game types so the most important or the variables we should be most concerned with will be elims and deaths. 
+
+Lets graph the distribution
+```{r}
+pie(table(CODGames2_mp$GameType),
+        main ="Distribution of Game Types")
+```
+
+As we already seen TDM dominates the game type.
+
+### Damage: Quantitative
+Damage can be a tricky variable. It can mean a lot or it can mean absolutely nothing. You can have a ton of damage and have teammates take the kills hurting your numbers or you could have a lot of damage but no kills simply because you cannot finish the elim. Lets look at the summary of damage.
+```{r}
+sum(is.na(CODGames2_mp$Damage))
+
+summary(CODGames2_mp$Damage)
+sd(CODGames2_mp$Damage)
+```
+Once again there is no missing data points so all of our variables are good to use and trust. The damage has a rather large range with 960-56 = 904. The mean is 415.2, median is 397, Q1 is 303.5, and Q3 is 508. The standard deviation is 166.3132 which seems rather small. 
+
+Lets also take a look at the distribution visually.
+```{r}
+ggplot(CODGames2_mp, aes(x = Damage)) +
+  geom_histogram(fill = "pink", color = "black") +
+  labs(title = "Distribution of Damage",
+       x = "Damage",
+       y = "Count") +
+  theme_minimal()
+```
+
+This is actually the best most normal distribution. The distribution is almost perfect just has the one sorta outlier. Lets add a box plot to see if its an outlier and take another visual at the spread
+```{r}
+boxplot(CODGames2_mp$Damage,
+        main = "Spread of Damage")
+```
+
+It does seem that the one point is an outlier in the data. This outlier probably can be correlated to a high elim round probably the highest one. 
+
+## Questions to ask
+While the variables themselves are rather simple to understand there are still some questions about some that could help the understanding of them. My first question is what contributes the most to score? Or similarly, what is the score for 1 elim compared to score for an objective? The second question is how much damage does it take to eliminate a player? Knowing this can be helpful to get a relationship between damage and elims. Lastly, what game type last the longest giving the player the most opportunity for elims/deaths/score/damage? Having this knowledge can help give an idea of which game types are most effective and might bump up the numbers a bit. 
+
+## Questions to answer
+The first question I will answer is the player’s performance, as quantified by the amount of
+experience points gained (TotalXP variable) changing over time? To do so lets extract the month from dates, create box plots showing TotalXP for each month, and finally make a conclusion based on what we see. 
+```{r}
+library(lubridate)
+CODGames2_mp$Month <- month(CODGames2_mp$Date,label=TRUE,abbr=FALSE)
+CODGames2_mp$Month <- factor(CODGames2_mp$Month,levels=month.name)
+ggplot(data=CODGames2_mp,mapping=aes(x=Month,y=TotalXP))+
+geom_boxplot()+
+  labs(title = "Total XP for each month",
+       x = "Month",
+       y = " TotalXP")
+        
+        
+```
+
+Looking at the plot above it seems that the performance is not going up over time. The spread for each box plot is relatively the same with very close ranges as well. It seems that in July there were the most outliers and some of the highest points but other than those high outliers it appears the performance is not changing over time. 
+
+My second question to answer is, does more damage lead to a higher score? To determine this we can look at a scatter plot and see if there is any linear relationship that can be seen and then we can get the least squares model to further check. 
+```{r}
+ggplot(data=CODGames2_mp,mapping=aes(x=Damage,y=Score))+
+  geom_point()+
+  geom_smooth(method=lm,se=FALSE)+
+  labs(title = "Score based on Damage done",
+       x = "Damage",
+       y = "Score")
+```
+
+Wow this plot looks amazing. Looking at the scatter plot above there is definitely a clear positive linear relationship between damage and score. To see how strong that relationship is we can get a least square model to determine that.
+```{r}
+COD_lm <- lm(Score~Damage,data=CODGames2_mp)
+summary(COD_lm)
+```
+The coefficient of determination is .7016 meaning that about 70% of the variation in score can be explained by damage which is for sure a large percentage. The sample correlation is the square root of .7016 which is .838. This number is very close to 1 which is the strongest correlation that can be seen meaning that there is without a doubt a very strong positive linear relationship between damage and score. 
+
+
+
+
+
+
